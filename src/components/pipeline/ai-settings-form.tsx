@@ -6,8 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { saveAiSettings, type AiSettings } from "@/lib/pipeline/api-client";
-import { AVAILABLE_TEMPLATE_TOKENS } from "@/lib/pipeline/template-render";
-import { Check, FileText, Loader2, Mail, Sparkles, FileCode } from "lucide-react";
+import { AVAILABLE_TEMPLATE_TOKENS, findUnknownTokens } from "@/lib/pipeline/template-render";
+import { AlertTriangle, Check, FileText, Loader2, Mail, Sparkles, FileCode } from "lucide-react";
 
 function TemplateCard({
   title,
@@ -26,6 +26,8 @@ function TemplateCard({
   const [saving, setSaving] = React.useState(false);
   const [saved, setSaved] = React.useState(false);
   const dirty = text !== value;
+  const unknownTokens = React.useMemo(() => findUnknownTokens(text), [text]);
+  const warningId = React.useId();
 
   async function handleSave() {
     setSaving(true);
@@ -53,7 +55,30 @@ function TemplateCard({
           onChange={(e) => setText(e.target.value)}
           rows={12}
           className="font-mono text-xs"
+          aria-label={`${title} template`}
+          aria-describedby={unknownTokens.length ? warningId : undefined}
         />
+        {unknownTokens.length > 0 && (
+          <p
+            id={warningId}
+            role="status"
+            className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200"
+          >
+            <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
+            <span>
+              {unknownTokens.length === 1 ? "Unknown placeholder" : "Unknown placeholders"}:{" "}
+              {unknownTokens.map((t, i) => (
+                <React.Fragment key={t}>
+                  {i > 0 && ", "}
+                  <code className="font-mono">{`{{${t}}}`}</code>
+                </React.Fragment>
+              ))}
+              . No lead field matches {unknownTokens.length === 1 ? "it" : "them"}, so{" "}
+              {unknownTokens.length === 1 ? "it is" : "they are"} replaced with the fallback or left
+              blank. Placeholder names are case-sensitive; check the list above.
+            </span>
+          </p>
+        )}
         <Button
           size="sm"
           className="w-fit gap-2"

@@ -80,7 +80,7 @@ Script and email templates can include lead details using `{{placeholder}}`, wit
 Hi {{firstName|there}}, I saw that {{companyName}} is based in {{city}}...
 ```
 
-The full list is shown under **Available placeholders** on the Settings page.
+The full list is shown under **Available placeholders** on the Settings page. Names are case-sensitive. If a template uses one that doesn't exist (a typo like `{{compnyName}}`), Settings shows a warning under that template, because an unknown placeholder is replaced with its fallback or left blank.
 
 ## Deploying to Vercel
 

@@ -42,6 +42,21 @@ export const AVAILABLE_TEMPLATE_TOKENS = [
 
 const TOKEN_RE = /\{\{\s*([a-zA-Z]+)\s*(?:\|([^}]*))?\}\}/g;
 
+const KNOWN_TOKENS: ReadonlySet<string> = new Set(AVAILABLE_TEMPLATE_TOKENS);
+
+// Placeholders in a template that no lead field matches, e.g. a typo like
+// `{{compnyName}}` or the wrong case `{{FirstName}}`. renderTemplate turns
+// these into their fallback (or nothing), so the Settings page lists them
+// before a rep sends a script with a gap in it. Each name appears once, in
+// the order it is first used.
+export function findUnknownTokens(template: string): string[] {
+  const unknown = new Set<string>();
+  for (const match of template.matchAll(TOKEN_RE)) {
+    if (!KNOWN_TOKENS.has(match[1])) unknown.add(match[1]);
+  }
+  return [...unknown];
+}
+
 // Pure string substitution — no AI call, no external dependency. Supports
 // `{{token}}` and `{{token|fallback text}}` for when a lead is missing that
 // field. Deterministic: the same lead + template always produces the same
